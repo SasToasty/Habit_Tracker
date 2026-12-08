@@ -10,6 +10,11 @@ class HabitManager:
         return name.strip().capitalize()
 
 
+    def has_habits(self):
+        """Возвращает True, если в списке есть хотя бы одна привычка"""
+        return bool(self.bad_habits)
+
+
     def create_habit(self, name):
         """Создание новой привычки"""
         habit = self._format_name(name)  #Вызываем наш метод-помощник
@@ -44,13 +49,16 @@ class HabitManager:
         habit = self._format_name(name)
         new_habit = self._format_name(new_name)
 
-        if new_habit == '':
-            return 'empty'
-        elif new_habit in self.bad_habits:
-            return 'already_exists'
-        elif habit in self.bad_habits:
-            index = self.bad_habits.index(habit)
-            self.bad_habits[index] = new_habit
-            return 'success'
-        else:
-            return 'not_found'
+        if len(self.bad_habits) > 0:
+            if new_habit == '':
+                return 'empty_name'
+            elif new_habit in self.bad_habits:
+                return 'already_exists'
+            elif habit in self.bad_habits:
+                index = self.bad_habits.index(habit)
+                self.bad_habits[index] = new_habit
+                return 'success'
+            else:
+                return 'not_found'
+        return 'empty'
+
