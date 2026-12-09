@@ -1,22 +1,30 @@
 import unittest
 
-# from habit import bad_habits, create_habit, show_all_habit, edit_habit, delete_habit
-
 from habit import HabitManager
 
 
-class TestHabitFunctions(unittest.TestCase):
+class TestHabitManager(unittest.TestCase):
     """Тесты для habit.py"""
 
     def setUp(self):
         """Создаёт чистый экземпляр трекера перед каждым тестом"""
         self.hm = HabitManager()
 
+    def test_has_habits(self):
+        """Проверяет возврат 'False' на пустом списке и 'True' после добавления новой"""
+        status = self.hm.has_habits()
+        self.assertFalse(status)
+
+        self.hm.create_habit('алкоголь')
+        status = self.hm.has_habits()
+        self.assertTrue(status)
+
 
     def test_create_habit(self):
         """Проверяет создание вредной привычки"""
-        self.hm.create_habit('алкоголь')
+        status = self.hm.create_habit('алкоголь')
 
+        self.assertEqual(status, 'success')
         self.assertIn('Алкоголь', self.hm.bad_habits)
 
     def test_create_exists_habit(self):
@@ -36,8 +44,9 @@ class TestHabitFunctions(unittest.TestCase):
     def test_delete_habit(self):
         """Проверяет удаление существующей привычки с разным регистрами и пробелами"""
         self.hm.create_habit('алкоголь')
-        self.hm.delete_habit(' АЛКОГОЛЬ ')
+        status = self.hm.delete_habit(' АЛКОГОЛЬ ')
 
+        self.assertTrue(status)
         self.assertEqual(len(self.hm.bad_habits), 0)
 
     def test_delete_habit_empty(self):
@@ -87,6 +96,34 @@ class TestHabitFunctions(unittest.TestCase):
             with self.subTest(old_name=old_name, new_name=new_name):
                 flag = self.hm.edit_habit(old_name, new_name)
                 self.assertEqual(flag, 'already_exists')
+
+    def test_edit_empty_habit(self):
+        """Проверяет возврат 'empty' при попытке редактирования, когда список привычек пуст"""
+
+        test_cases = [
+            (' АЛКОГОЛЬ ', ' ИГРОМАНИЯ КАЖДЫЙ ДЕНЬ '),
+            (' ИГРОМАНИЯ КАЖДЫЙ ДЕНЬ ', ' АЛКОГОЛЬ '),
+        ]
+
+        for old_name, new_name in test_cases:
+            with self.subTest(old_name=old_name, new_name=new_name):
+                flag = self.hm.edit_habit(old_name, new_name)
+                self.assertEqual(flag, 'empty')
+
+    def test_edit_empty_name_habit(self):
+        """Проверяет возврат 'empty_name' при попытке изменить привычку на пустое название"""
+        self.hm.create_habit(' АЛКОГОЛЬ ')
+        self.hm.create_habit(' ИГРОМАНИЯ КАЖДЫЙ ДЕНЬ ')
+
+        test_cases = [
+            (' АЛКОГОЛЬ ', '  '),
+            (' ИГРОМАНИЯ КАЖДЫЙ ДЕНЬ ', '  '),
+        ]
+
+        for old_name, new_name in test_cases:
+            with self.subTest(old_name=old_name, new_name=new_name):
+                flag = self.hm.edit_habit(old_name, new_name)
+                self.assertEqual(flag, 'empty_name')
 
 
     def test_edit_not_found_habit(self):

@@ -7,7 +7,7 @@ manager = HabitManager()
 def handle_create_habit(name):
     """Отвечает за взаимодействие с пользователем при создании привычки"""
     formatted_name = name.strip().capitalize()
-    is_created = manager.create_habit(formatted_name)
+    is_created = manager.create_habit(name)
     if is_created == 'empty':
         print(Fore.RED + f'\t --- Название - "{formatted_name}" недоступно.')
     elif is_created == 'already_exists':
@@ -18,7 +18,6 @@ def handle_create_habit(name):
 def handle_show_habit():
     """Отвечает за взаимодействие с пользователем при отображении привычек"""
     result = manager.show_all_habit()
-
     if result:
         print(f'\nВаши вредные привычки: {result}\n')
     else:
@@ -27,8 +26,7 @@ def handle_show_habit():
 def handle_delete_habit(name):
     """Отвечает за взаимодействие с пользователем при удалении привычек"""
     formatted_name = name.strip().capitalize()
-    is_delete = manager.delete_habit(formatted_name)
-
+    is_delete = manager.delete_habit(name)
     if is_delete:
         print(Fore.RED + f'\t --- Привычка - "{formatted_name}", была удалена!')
     else:
@@ -38,7 +36,7 @@ def handle_edit_habit(name, new_name):
     """Отвечает за взаимодействие с пользователем при редактировании привычек"""
     formatted_name = name.strip().capitalize()
     formatted_new_name = new_name.strip().capitalize()
-    is_edit = manager.edit_habit(formatted_name,formatted_new_name)
+    is_edit = manager.edit_habit(name, new_name)
 
     if is_edit == 'already_exists':
         print(Fore.LIGHTYELLOW_EX + f'\t --- Привычка - "{formatted_new_name}" уже существует.')
@@ -54,8 +52,8 @@ def handle_edit_habit(name, new_name):
 
 
 while True:
-    answer = input(Fore.CYAN + 'Выберите действие (creat, read, update, delete) или exit: ').strip().lower()
-    if answer == 'creat':
+    answer = input(Fore.CYAN + 'Выберите действие (create, read, update, delete) или exit: ').strip().lower()
+    if answer == 'create':
         habit = input(Fore.CYAN + 'Введите новую привычку: ')
         handle_create_habit(habit)
     elif answer == 'read':
