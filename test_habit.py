@@ -1,4 +1,5 @@
 import unittest
+import os
 
 from habit import HabitManager
 
@@ -8,7 +9,11 @@ class TestHabitManager(unittest.TestCase):
 
     def setUp(self):
         """Создаёт чистый экземпляр трекера перед каждым тестом"""
-        self.hm = HabitManager()
+        self.hm = HabitManager('test_habits.json')
+
+    def tearDown(self):
+        if os.path.exists('test_habits.json'):
+            os.remove('test_habits.json')
 
     def test_has_habits(self):
         """Проверяет возврат 'False' на пустом списке и 'True' после добавления новой"""
@@ -141,6 +146,14 @@ class TestHabitManager(unittest.TestCase):
             with self.subTest(old_name=old_name, new_name=new_name):
                 flag = self.hm.edit_habit(old_name, new_name)
                 self.assertEqual(flag, 'not_found')
+
+
+    def test_save_and_load_from_json(self):
+        """Проверяет, что сохранённые привычки подгружаются при новом запуске"""
+        self.hm.create_habit(' АЛКОГОЛЬ ')
+        new_hm = HabitManager('test_habits.json')
+        self.assertEqual(new_hm.bad_habits,['Алкоголь'])
+
 
 
 

@@ -53,25 +53,25 @@ def handle_edit_habit(name, new_name):
 
 while True:
     answer = input(Fore.CYAN + 'Выберите действие (create, read, update, delete) или exit: ').strip().lower()
-    if answer == 'create':
+    if answer == 'c':
         habit = input(Fore.CYAN + 'Введите новую привычку: ')
         handle_create_habit(habit)
-    elif answer == 'read':
+    elif answer == 'r':
         handle_show_habit()
-    elif answer == 'update':
+    elif answer == 'u':
         if not manager.has_habits():
             print(Fore.RED + 'Нет привычек = нечего редактировать')
         else:
             old_habit = input(Fore.CYAN + 'Введите название старой привычки: ')
             new_habit = input(Fore.CYAN + 'Введите название новой привычки: ')
             handle_edit_habit(old_habit, new_habit)
-    elif answer == 'delete':
+    elif answer == 'd':
         if not manager.has_habits():
             print(Fore.RED + 'Нет привычек = нечего удалять')
         else:
             delete_habit = input(Fore.CYAN + 'Введите название привычки которую хотите удалить: ')
             handle_delete_habit(delete_habit)
-    elif answer == 'exit':
+    elif answer == 'e':
         print(Fore.CYAN + 'До свидания!')
         break
     else:
