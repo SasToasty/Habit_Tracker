@@ -1,4 +1,5 @@
 import json
+from datetime import datetime
 
 class HabitManager:
     """CRUD Привычек"""
@@ -21,7 +22,7 @@ class HabitManager:
     def _save_habits(self):
         """Сохраняет привычки в 'habits.json'"""
         with open(self.filename, 'w', encoding='utf-8') as f:
-            json.dump(self.bad_habits, f, ensure_ascii=False, indent=4)
+            json.dump(self.bad_habits, f, ensure_ascii=False, indent=2)
 
 
     def _load_habits(self):
@@ -30,7 +31,12 @@ class HabitManager:
             with open(self.filename, 'r',  encoding='utf-8') as f:
                 return json.load(f)
         except (FileNotFoundError, json.JSONDecodeError):
-            return []
+            return {}
+
+
+    def _get_current_time(self, name):
+        """Сбрасывает время привычки"""
+        self.bad_habits[name] = datetime.now().replace(microsecond=0).isoformat()
 
 
     def create_habit(self, name):
@@ -41,24 +47,26 @@ class HabitManager:
         elif habit in self.bad_habits:
             return 'already_exists'
         else:
-            self.bad_habits.append(habit)
+            self._get_current_time(habit)
             self._save_habits()
         return 'success'
 
 
     def show_all_habit(self):
         """Отображает все существующие привычки"""
+        result = {}
         if self.bad_habits:
-            all_habit = ', '.join(self.bad_habits)
-            return all_habit
-        return ''
+            for habit in self.bad_habits:
+                result[habit] = self.get_habit_time(habit)
+            return result
+        return {}
 
 
     def delete_habit(self, name):
         """Удаляет созданную привычку"""
         habit = self._format_name(name)
         if habit in self.bad_habits:
-            self.bad_habits.remove(habit)
+            del self.bad_habits[habit]
             self._save_habits()
             return True
         return False
@@ -75,11 +83,27 @@ class HabitManager:
             elif new_habit in self.bad_habits:
                 return 'already_exists'
             elif habit in self.bad_habits:
-                index = self.bad_habits.index(habit)
-                self.bad_habits[index] = new_habit
+                self.bad_habits[new_habit] = self.bad_habits.pop(habit)
                 self._save_habits()
                 return 'success'
             else:
                 return 'not_found'
         return 'empty'
+
+    def recurrence_habit(self, name):
+        """Сбрасывает время у привычки (рецидив)"""
+        habit = self._format_name(name)
+        if habit in self.bad_habits:
+            self._get_current_time(habit)
+            self._save_habits()
+            return True
+        return False
+
+
+    def get_habit_time(self, name):
+        habit = self._format_name(name)
+        start_time = datetime.fromisoformat(self.bad_habits[habit])
+        delta_time = datetime.now().replace(microsecond=0) - start_time
+        return delta_time
+
 
