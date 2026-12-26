@@ -1,10 +1,14 @@
 import json
+from pathlib import Path
 from datetime import datetime
 
 class HabitManager:
     """CRUD Привычек"""
-    def __init__(self, filename='habits.json'):
-        self.filename = filename
+    def __init__(self, filename=None):
+        if filename is None:
+            self.filename = Path(__file__).resolve().with_name('habits.json')
+        else:
+            self.filename = Path(filename)
         self.bad_habits = self._load_habits()
 
 
@@ -29,8 +33,11 @@ class HabitManager:
         """Читает привычки из 'habits.json'"""
         try:
             with open(self.filename, 'r',  encoding='utf-8') as f:
-                return json.load(f)
-        except (FileNotFoundError, json.JSONDecodeError):
+                data = json.load(f)
+            if not isinstance(data, dict):
+                raise ValueError(f"В файле {self.filename} ожидается словарь привычек.")
+            return data
+        except FileNotFoundError:
             return {}
 
 

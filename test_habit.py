@@ -1,5 +1,8 @@
 import unittest
-import os
+from datetime import datetime, timedelta
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
 from habit import HabitManager
 
@@ -9,14 +12,13 @@ class TestHabitManager(unittest.TestCase):
 
     def setUp(self):
         """Создаёт чистый экземпляр трекера перед каждым тестом"""
-        self.hm = HabitManager('test_habits.json')
-
-    def tearDown(self):
-        if os.path.exists('test_habits.json'):
-            os.remove('test_habits.json')
+        folder = TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.path = Path(folder.name) / "test_habits.json"
+        self.hm = HabitManager(self.path)
 
     def test_has_habits(self):
-        """Проверяет возврат 'False' на пустом списке и 'True' после добавления новой"""
+        """Проверяет возврат 'False' на пустом словаре и 'True' после добавления новой"""
         status = self.hm.has_habits()
         self.assertFalse(status)
 
@@ -65,12 +67,14 @@ class TestHabitManager(unittest.TestCase):
         self.hm.create_habit(' ИГРОМАНИЯ КАЖДЫЙ ДЕНЬ ')
 
         result = self.hm.show_all_habit()
-        self.assertEqual(result, 'Алкоголь, Игромания каждый день')
+        self.assertEqual(set(result), {'Алкоголь', 'Игромания каждый день'})
+        for elapsed in result.values():
+            self.assertIsInstance(elapsed, timedelta)
 
     def test_show_empty_habit_list(self):
-        """Проверяет возврат пустой строки, если список привычек пуст"""
+        """Проверяет возврат пустого словаря, если словарь привычек пуст"""
         result = self.hm.show_all_habit()
-        self.assertEqual(result, '')
+        self.assertEqual(result, {})
 
     def test_edit_success_habit(self):
         """Проверяет возврат 'success' при попытке изменить привычку"""
@@ -103,7 +107,7 @@ class TestHabitManager(unittest.TestCase):
                 self.assertEqual(flag, 'already_exists')
 
     def test_edit_empty_habit(self):
-        """Проверяет возврат 'empty' при попытке редактирования, когда список привычек пуст"""
+        """Проверяет возврат 'empty' при попытке редактирования, когда словарь привычек пуст"""
 
         test_cases = [
             (' АЛКОГОЛЬ ', ' ИГРОМАНИЯ КАЖДЫЙ ДЕНЬ '),
@@ -151,11 +155,28 @@ class TestHabitManager(unittest.TestCase):
     def test_save_and_load_from_json(self):
         """Проверяет, что сохранённые привычки подгружаются при новом запуске"""
         self.hm.create_habit(' АЛКОГОЛЬ ')
-        new_hm = HabitManager('test_habits.json')
-        self.assertEqual(new_hm.bad_habits,['Алкоголь'])
+        new_hm = HabitManager(self.path)
+        self.assertIn("Алкоголь", new_hm.bad_habits)
+        self.assertEqual(new_hm.bad_habits, self.hm.bad_habits)
+
+    def test_default_path_after_move(self):
+        """Файл рядом с модулем читается независимо от каталога запуска."""
+        module = self.path.with_name("habit.py")
+        with patch("habit.__file__", str(module)):
+            HabitManager().create_habit("Пример")
+            self.assertTrue(module.with_name("habits.json").is_file())
+            self.assertIn("Пример", HabitManager().bad_habits)
+
+    def test_recurrence_resets_saved_time(self):
+        """После сброса отсчёт начинается заново и сохраняется в JSON."""
+        with patch("habit.datetime", wraps=datetime) as clock:
+            clock.now.return_value = datetime(2026, 1, 1, 12)
+            self.hm.create_habit("Пример")
+            clock.now.return_value += timedelta(days=2)
+            self.assertEqual(self.hm.get_habit_time("Пример"), timedelta(days=2))
+            self.assertTrue(self.hm.recurrence_habit(" пример "))
+            self.assertEqual(HabitManager(self.path).get_habit_time("Пример"), timedelta(0))
 
 
-
-
-if __name__ == '__main__':
+if __name__ == "__main__":
     unittest.main()

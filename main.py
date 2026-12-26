@@ -3,7 +3,7 @@ from habit import HabitManager
 
 
 init(autoreset=True)
-manager = HabitManager()
+
 
 def handle_create_habit(name):
     """Отвечает за взаимодействие с пользователем при создании привычки"""
@@ -76,7 +76,7 @@ def handle_recurrence_habit(name):
 
 
 def greeting_user():
-    first_greeting = ('Добро пожаловать в TimeSet - избавление от вредных привычек! '
+    first_greeting = ('Добро пожаловать в Habit_Tracker - избавление от вредных привычек! '
                           'Начни сейчас и следи как быстро пропадёт привычка!\n')
     greeting = 'Привет, давай посмотрим, сколько ты уже держишься!\n'
     result = manager.show_all_habit()
@@ -86,47 +86,50 @@ def greeting_user():
         print(Fore.BLACK + Back.YELLOW + greeting)
         handle_show_habit()
 
-greeting_user()
+
+if __name__ == "__main__":
+    manager = HabitManager()
+    greeting_user()
 
 
-while True:
+    while True:
 
-    answer = input(Fore.CYAN + 'Выберите действие (create, read, update, delete, recurrence) или exit: ').strip().lower()
-    if answer == 'c':
-        habit = input(Fore.CYAN + 'Введите новую привычку: ')
-        handle_create_habit(habit)
-    elif answer == 'r':
-        handle_show_habit()
-    elif answer == 'u':
-        if not manager.has_habits():
-            print(Fore.RED + 'Нет привычек = нечего редактировать')
+        answer = input(Fore.CYAN + 'Выберите действие (c/create, r/read, u/update, d/delete, rc/recurrence) или e/exit: ').strip().lower()
+        if answer in ('c', 'create'):
+            habit = input(Fore.CYAN + 'Введите новую привычку: ')
+            handle_create_habit(habit)
+        elif answer in ('r', 'read'):
+            handle_show_habit()
+        elif answer in ('u', 'update'):
+            if not manager.has_habits():
+                print(Fore.RED + 'Нет привычек = нечего редактировать')
+            else:
+                result = manager.show_all_habit()
+                output = "\n".join(f"- {k}" for k in result)
+                print(f'Ваши привычки:\n{output}')
+                old_habit = input(Fore.CYAN + 'Введите название старой привычки: ')
+                new_habit = input(Fore.CYAN + 'Введите название новой привычки: ')
+                handle_edit_habit(old_habit, new_habit)
+        elif answer in ('d', 'delete'):
+            if not manager.has_habits():
+                print(Fore.RED + 'Нет привычек = нечего удалять')
+            else:
+                result = manager.show_all_habit()
+                output = "\n".join(f"- {k}" for k in result)
+                print(f'Ваши привычки:\n{output}')
+                delete_habit = input(Fore.CYAN + 'Введите название привычки которую хотите удалить: ')
+                handle_delete_habit(delete_habit)
+        elif answer in ('rc', 'recurrence'):
+            if not manager.has_habits():
+                print(Fore.RED + 'Нет привычек = рецидив сделать не получиться')
+            else:
+                result = manager.show_all_habit()
+                output = "\n".join(f"- {k}" for k in result)
+                print(f'Ваши привычки:\n{output}')
+                recurrence_habit = input(Fore.CYAN + 'Введите название привычки которую хотите сбросить: ')
+                handle_recurrence_habit(recurrence_habit)
+        elif answer in ('e', 'exit'):
+            print(Fore.CYAN + 'До свидания!')
+            break
         else:
-            result = manager.show_all_habit()
-            output = "\n".join(f"- {k}" for k in result)
-            print(f'Ваши привычки:\n{output}')
-            old_habit = input(Fore.CYAN + 'Введите название старой привычки: ')
-            new_habit = input(Fore.CYAN + 'Введите название новой привычки: ')
-            handle_edit_habit(old_habit, new_habit)
-    elif answer == 'd':
-        if not manager.has_habits():
-            print(Fore.RED + 'Нет привычек = нечего удалять')
-        else:
-            result = manager.show_all_habit()
-            output = "\n".join(f"- {k}" for k in result)
-            print(f'Ваши привычки:\n{output}')
-            delete_habit = input(Fore.CYAN + 'Введите название привычки которую хотите удалить: ')
-            handle_delete_habit(delete_habit)
-    elif answer == 'rc':
-        if not manager.has_habits():
-            print(Fore.RED + 'Нет привычек = рецидив сделать не получиться')
-        else:
-            result = manager.show_all_habit()
-            output = "\n".join(f"- {k}" for k in result)
-            print(f'Ваши привычки:\n{output}')
-            recurrence_habit = input(Fore.CYAN + 'Введите название привычки которую хотите сбросить: ')
-            handle_recurrence_habit(recurrence_habit)
-    elif answer == 'e':
-        print(Fore.CYAN + 'До свидания!')
-        break
-    else:
-        print(Fore.RED + '\t--- Неизвестная команда! Попробуйте ещё раз.')
+            print(Fore.RED + '\t--- Неизвестная команда! Попробуйте ещё раз.')
